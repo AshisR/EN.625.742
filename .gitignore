@@ -1,0 +1,32 @@
+# Virtual environments
+venv/
+env/
+env-py311/
+ENV/
+.venv
+.env
+
+# IDE files
+.vscode/
+.idea/
+.claude/
+
+# Data files
+*.csv
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Output files
+*.png
+*.jpg
+*.jpeg
+*.pdf
+
+# OS files
+.DS_Store

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: transparent;
+  color: var(--text-primary, #1a1a1a);
+  padding: 16px;
+  max-width: 800px;
+}
+h2.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+
+.step {
+  border-left: 3px solid var(--accent, #5b5bd6);
+  margin-bottom: 20px;
+  padding-left: 16px;
+  cursor: pointer;
+}
+.step.open { border-left-color: #5b5bd6; }
+.step-header {
+  display: flex; align-items: center; gap: 10px; padding: 4px 0;
+  user-select: none;
+}
+.step-num {
+  background: var(--accent, #5b5bd6);
+  color: #fff; border-radius: 50%;
+  width: 24px; height: 24px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.step-title { font-size: 15px; font-weight: 600; flex: 1; }
+.chevron { font-size: 12px; color: var(--text-secondary, #888); transition: transform 0.2s; }
+.step.open .chevron { transform: rotate(90deg); }
+
+.step-body { display: none; padding-top: 12px; }
+.step.open .step-body { display: block; }
+
+.math-block {
+  background: var(--bg-secondary, #f5f5f7);
+  border-radius: 10px; padding: 14px 18px; margin: 10px 0;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: 15px; line-height: 2.0;
+  overflow-x: auto;
+}
+.label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--text-secondary, #777);
+  margin-bottom: 4px; font-family: -apple-system, sans-serif;
+}
+.prose {
+  font-size: 13.5px; line-height: 1.75;
+  color: var(--text-primary, #2a2a2a);
+  margin: 8px 0;
+}
+.highlight { background: #fff3cd; border-radius: 4px; padding: 1px 4px; }
+.hl-blue { background: #deeffe; border-radius: 4px; padding: 1px 4px; }
+.hl-green { background: #e0fde8; border-radius: 4px; padding: 1px 4px; }
+.hl-red { background: #fde8e0; border-radius: 4px; padding: 1px 4px; }
+.note {
+  border: 1px solid var(--border, #e0e0e0);
+  border-radius: 8px; padding: 10px 14px;
+  font-size: 12.5px; line-height: 1.6;
+  color: var(--text-secondary, #555);
+  margin-top: 8px;
+}
+.note strong { color: var(--text-primary, #222); }
+
+.expand-all {
+  font-size: 12px; color: var(--accent, #5b5bd6);
+  background: none; border: none; cursor: pointer;
+  text-decoration: underline; margin-bottom: 16px; padding: 0;
+}
+.key-result {
+  background: linear-gradient(135deg, #f0edff 0%, #e8f4ff 100%);
+  border-radius: 12px; padding: 18px 20px;
+  margin-top: 24px; border: 1px solid #c7c0f5;
+}
+.key-result-title {
+  font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.07em; color: #5b5bd6; margin-bottom: 8px;
+}
+.key-result .math-block {
+  background: rgba(255,255,255,0.7);
+}
+</style>
+</head>
+<body>
+<h2 class="sr-only">Step-by-step derivation of the optimal predictor under squared error loss</h2>
+
+<button class="expand-all" onclick="expandAll()">Expand all steps</button>
+
+<!-- STEP 1 -->
+<div class="step open" onclick="toggle(this)">
+  <div class="step-header">
+    <div class="step-num">1</div>
+    <div class="step-title">Define what we're minimizing: EPE</div>
+    <div class="chevron">▶</div>
+  </div>
+  <div class="step-body">
+    <p class="prose">We want to find a function <em>f</em> that predicts <em>Y</em> from <em>X</em> as accurately as possible. We measure "accuracy" using <strong>squared error</strong>. The <strong>Expected Prediction Error</strong> averages this over all possible (X, Y) pairs:</p>
+    <div class="label">Eq. 2.9 / 2.10</div>
+    <div class="math-block">
+      EPE(f) = E[(Y − f(X))²]<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= ∫∫ [y − f(x)]² Pr(dx, dy)
+    </div>
+    <p class="prose">The integral form just makes explicit that the expectation is taken over the <em>joint distribution</em> of X and Y — every possible pair (x, y) weighted by how probable it is.</p>
+    <div class="note"><strong>Why squared error?</strong> It's mathematically convenient (smooth, differentiable everywhere) and penalizes large errors more than small ones. Other loss functions like absolute error lead to different optimal predictors (the median instead of the mean).</div>
+  </div>
+</div>
+
+<!-- STEP 2 -->
+<div class="step" onclick="toggle(this)">
+  <div class="step-header">
+    <div class="step-num">2</div>
+    <div class="step-title">Condition on X using the Law of Total Expectation</div>
+    <div class="chevron">▶</div>
+  </div>
+  <div class="step-body">
+    <p class="prose">The key trick: the Law of Total Expectation says E[Z] = E<sub>X</sub>[E[Z | X]]. We apply this with Z = [Y − f(X)]²:</p>
+    <div class="label">Eq. 2.11</div>
+    <div class="math-block">
+      EPE(f) = E<sub>X</sub> E<sub>Y|X</sub> ([Y − f(X)]² | X)
+    </div>
+    <p class="prose">Read this as: "First fix X = x, take the expectation over Y. Then average over all possible values of x."</p>
+    <p class="prose">Written out explicitly:</p>
+    <div class="math-block">
+      EPE(f) = ∫<sub>x</sub> <span class="hl-blue">⎡∫<sub>y</sub> [y − f(x)]² Pr(dy | X=x)⎤</span> Pr(dx)
+    </div>
+    <div class="note"><strong>Why is this useful?</strong> The <span class="hl-blue">inner integral in blue</span> depends only on x (a fixed value). This lets us think about minimizing EPE one point at a time.</div>
+  </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="step" onclick="toggle(this)">
+  <div class="step-header">
+    <div class="step-num">3</div>
+    <div class="step-title">Reduce to a pointwise problem</div>
+    <div class="chevron">▶</div>
+  </div>
+  <div class="step-body">
+    <p class="prose">Since Pr(dx) ≥ 0 everywhere, the outer integral EPE = ∫ [inner term] Pr(dx) is minimized if and only if we minimize the inner term <em>at every single point x</em>.</p>
+    <p class="prose">So instead of one hard global optimization, we solve infinitely many easy local ones — one per value of x:</p>
+    <div class="label">Eq. 2.12</div>
+    <div class="math-block">
+      f(x) = argmin<sub>c</sub> E<sub>Y|X</sub> ([Y − c]² | X = x)
+    </div>
+    <p class="prose">Here we replaced f(x) with a constant <em>c</em> (since once we fix x, f(x) is just a number). We ask: what constant <em>c</em> minimizes the expected squared deviation of Y from c, given X = x?</p>
+    <div class="note"><strong>Analogy:</strong> Imagine you know it will be 70°F with 80% probability and 80°F with 20% probability. What single number c minimizes E[(Temp − c)²]? That's exactly this question.</div>
+  </div>
+</div>
+
+<!-- STEP 4 -->
+<div class="step" onclick="toggle(this)">
+  <div class="step-header">
+    <div class="step-num">4</div>
+    <div class="step-title">Solve the inner minimization — the algebra</div>
+    <div class="chevron">▶</div>
+  </div>
+  <div class="step-body">
+    <p class="prose">Let μ = E[Y | X = x] (conditional mean). Add and subtract μ inside the square — a classic "complete the square" trick:</p>
+    <div class="math-block">
+      E[(Y − c)² | X=x]<br><br>
+      = E[(<span class="hl-red">(Y − μ)</span> + <span class="hl-blue">(μ − c)</span>)² | X=x]<br><br>
+      = E[<span class="hl-red">(Y−μ)²</span> | X=x]&nbsp; +&nbsp; 2E[<span class="hl-red">(Y−μ)</span><span class="hl-blue">(μ−c)</span> | X=x]&nbsp; +&nbsp; <span class="hl-blue">(μ−c)²</span>
+    </div>
+    <p class="prose">Now simplify each of the three terms:</p>
+    <div class="math-block">
+      <span class="hl-red">Term 1:</span>&nbsp; E[(Y−μ)² | X=x] = <strong>Var(Y | X=x)</strong><br><br>
+      <span style="color:#888">Term 2:</span>&nbsp; 2(μ−c) · E[Y−μ | X=x]<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; = 2(μ−c) · (E[Y|X=x] − μ)<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; = 2(μ−c) · (μ − μ) = <strong>0</strong>&nbsp; ✓<br><br>
+      <span class="hl-blue">Term 3:</span>&nbsp; (μ−c)² = <strong>(E[Y|X=x] − c)²</strong>
+    </div>
+    <p class="prose">The cross term vanishes because E[Y − μ | X=x] = E[Y|X=x] − μ = μ − μ = 0. So we get:</p>
+    <div class="math-block">
+      E[(Y − c)² | X=x] = <span class="hl-red">Var(Y|X=x)</span> + <span class="hl-blue">(E[Y|X=x] − c)²</span>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 5 -->
+<div class="step" onclick="toggle(this)">
+  <div class="step-header">
+    <div class="step-num">5</div>
+    <div class="step-title">Read off the solution</div>
+    <div class="chevron">▶</div>
+  </div>
+  <div class="step-body">
+    <p class="prose">We need to minimize over c:</p>
+    <div class="math-block">
+      <span class="hl-red">Var(Y|X=x)</span> + <span class="hl-blue">(E[Y|X=x] − c)²</span>
+    </div>
+    <p class="prose">The <span class="hl-red">red term</span> does not depend on c at all — it's a constant we can't control.</p>
+    <p class="prose">The <span class="hl-blue">blue term</span> is a squared distance from c to E[Y|X=x]. It's always ≥ 0, and equals <strong>zero</strong> exactly when c = E[Y|X=x].</p>
+    <p class="prose">Therefore the minimum is achieved at:</p>
+    <div class="label">Eq. 2.13 — The Solution</div>
+    <div class="math-block">
+      f(x) = E(Y | X = x)
+    </div>
+    <p class="prose">And the minimum value of EPE at this point is just Var(Y|X=x) — the irreducible noise (σ²) we saw in the bias-variance decomposition!</p>
+    <div class="note"><strong>Connection to bias-variance:</strong> When c = E[Y|X=x], the blue term is zero. Any other choice of c adds a <em>bias²</em> penalty on top of the irreducible variance. This is exactly how the MSE = Bias² + Variance + σ² decomposition emerges.</div>
+  </div>
+</div>
+
+<!-- STEP 6 -->
+<div class="step" onclick="toggle(this)">
+  <div class="step-header">
+    <div class="step-num">6</div>
+    <div class="step-title">What this means — the big picture</div>
+    <div class="chevron">▶</div>
+  </div>
+  <div class="step-body">
+    <p class="prose">We just proved that <strong>no function f can beat the conditional mean under squared error</strong>. It is the provably optimal predictor. This result is called the <em>regression function</em>.</p>
+    <p class="prose">The full chain of reasoning:</p>
+    <div class="math-block" style="font-family:-apple-system,sans-serif; font-size:13px; line-height:2.0;">
+      Global problem (minimize EPE over all of X)<br>
+      <span style="color:#aaa">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓ law of total expectation</span><br>
+      Outer integral over X + inner expectation over Y|X<br>
+      <span style="color:#aaa">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓ Pr(dx) ≥ 0, so minimize pointwise</span><br>
+      For each x: minimize E[(Y−c)² | X=x] over c<br>
+      <span style="color:#aaa">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓ add & subtract conditional mean, cross term = 0</span><br>
+      E[(Y−c)²|X=x] = Var(Y|X=x) + (E[Y|X=x]−c)²<br>
+      <span style="color:#aaa">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓ minimize over c</span><br>
+      <strong>f*(x) = E[Y | X = x] &nbsp;&nbsp; ✓</strong>
+    </div>
+    <div class="note">
+      <strong>Why can't we just use f*(x) directly?</strong> We'd need to know the true joint distribution Pr(X, Y) — which we don't. The entire field of supervised machine learning is about <em>estimating</em> E[Y|X=x] from finite data, without knowing the true distribution. Linear regression, neural networks, random forests — all of them are different strategies for approximating this one theoretical object.
+    </div>
+  </div>
+</div>
+
+<div class="key-result">
+  <div class="key-result-title">Key Result</div>
+  <p style="font-size:13px; line-height:1.7; margin-bottom:10px;">Under squared error loss, the optimal predictor is the <strong>conditional expectation</strong>. The minimum achievable error is the <strong>conditional variance</strong> — irreducible noise. Any gap between your model and the conditional mean shows up as bias² in the MSE decomposition.</p>
+  <div class="math-block">
+    min<sub>f</sub> EPE(f) = E<sub>X</sub>[Var(Y|X)] &nbsp; achieved by &nbsp; f*(x) = E[Y|X=x]
+  </div>
+</div>
+
+<script>
+function toggle(el) {
+  el.classList.toggle('open');
+}
+function expandAll() {
+  document.querySelectorAll('.step').forEach(s => s.classList.add('open'));
+}
+</script>
+</body>
+</html>
