@@ -1,0 +1,334 @@
+\section{Local LDA Algorithm --- Technical
+Reference}\label{local-lda-algorithm-technical-reference}
+
+\textbf{Course:} EN.625.742 · Module 4\\
+\textbf{Dataset:} ZIP handwritten digits (16×16 pixels, 10 classes, 7291
+train / 2007 test)\\
+\textbf{Reference:} \emph{Elements of Statistical Learning} §6.5 ---
+Local Likelihood and Other Models
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Overview}\label{overview}
+
+Local LDA adapts standard Linear Discriminant Analysis to be
+\textbf{query-point-specific}. Instead of fitting a single global LDA on
+all training data, a fresh LDA is fitted for every query point x₀ using
+only its nearest neighbours, each weighted by a Gaussian kernel. This
+allows the decision boundary to vary smoothly across the feature space
+rather than being fixed globally.
+
+\textbf{Key idea:} for each query point x₀: 1. Select the
+\texttt{top\_k} nearest training points. 2. Weight them by a Gaussian
+kernel of bandwidth λ --- close points get high weight, far points get
+near-zero weight. 3. Fit a weighted LDA on that local neighbourhood. 4.
+Predict the class with the highest linear discriminant score.
+
+\textbf{Bias-variance tradeoff:} - Small λ → very local, low bias, high
+variance (few effective training points) - Large λ → approaches global
+LDA, higher bias, lower variance
+
+\textbf{Bandwidth calibration:} In p-dimensional pixel space,
+nearest-neighbour squared distances scale as O(p). For the ZIP dataset
+(p=256), typical nearest-neighbour d² values are 20--140. Bandwidths
+below \textasciitilde1.0 cause all kernel weights to underflow to
+machine zero, collapsing every prediction to the majority class. A
+practical rule of thumb is λ ≈ √(median nearest-neighbour d²) ≈ √50 ≈ 7.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Source Functions}\label{source-functions}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Function
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+File
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Role
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{load\_zip(path)} & \texttt{mod4Roy.ipynb} & Load ZIP digit file
+→ \texttt{X\ (n,\ 256)}, \texttt{y\ (n,)} \\
+\texttt{find\_data\_dir()} & \texttt{mod4Roy.ipynb} & Locate data files
+regardless of kernel launch directory \\
+\texttt{\_gaussian\_weights(d2,\ lam)} & \texttt{mod4Roy.ipynb} &
+Convert squared distances to kernel weights \\
+\texttt{\_lda\_scores(x0,\ X\_loc,\ y\_loc,\ w,\ classes)} &
+\texttt{mod4Roy.ipynb} & Fit weighted LDA on one neighbourhood, return
+discriminant scores \\
+\texttt{local\_lda\_predict(X\_train,\ y\_train,\ X\_query,\ lam,\ top\_k)}
+& \texttt{mod4Roy.ipynb} & Orchestrate full prediction loop over all
+query points \\
+\texttt{run\_lambda\_sweep(...)} & \texttt{mod4Roy.ipynb} & Evaluate
+\texttt{local\_lda\_predict} across a list of λ values \\
+\end{longtable}
+}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Dependent Functions
+Detail}\label{dependent-functions-detail}
+
+\subsubsection{\texorpdfstring{\texttt{\_gaussian\_weights(d2,\ lam)}}{\_gaussian\_weights(d2, lam)}}\label{gaussian_weightsd2-lam}
+
+\begin{verbatim}
+Input  : d2   (top_k,)  pre-computed squared Euclidean distances
+         lam  float     bandwidth λ
+Output : w    (top_k,)  kernel weights in (0, 1]
+\end{verbatim}
+
+Formula:
+
+\begin{verbatim}
+wᵢ = exp(−d²ᵢ / 2λ²)
+\end{verbatim}
+
+\begin{itemize}
+\tightlist
+\item
+  A point exactly at x₀ (d²=0) receives weight 1.0.
+\item
+  Weight decays exponentially; points beyond \textasciitilde2λ
+  contribute negligibly.
+\item
+  If λ is too small relative to the data's inter-point distances, all
+  weights underflow to zero and the model must fall back to the majority
+  class.
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsubsection{\texorpdfstring{\texttt{\_lda\_scores(x0,\ X\_loc,\ y\_loc,\ w,\ classes)}}{\_lda\_scores(x0, X\_loc, y\_loc, w, classes)}}\label{lda_scoresx0-x_loc-y_loc-w-classes}
+
+\begin{verbatim}
+Input  : x0      (p,)         query point
+         X_loc   (top_k, p)   local neighbourhood features
+         y_loc   (top_k,)     local neighbourhood labels
+         w       (top_k,)     Gaussian kernel weights
+         classes (K,)         sorted unique class labels (K=10)
+Output : scores  (K,)         discriminant score per class; -inf if πⱼ ≈ 0
+\end{verbatim}
+
+Internally computes five quantities for each class j:
+
+\textbf{(a) Weighted prior}
+
+\begin{verbatim}
+πⱼ = Σᵢ wᵢ · 𝟙[yᵢ=j]  /  Σᵢ wᵢ
+\end{verbatim}
+
+\textbf{(b) Weighted class mean}
+
+\begin{verbatim}
+μⱼ = Σᵢ wᵢ · xᵢ · 𝟙[yᵢ=j]  /  Σᵢ wᵢ · 𝟙[yᵢ=j]
+\end{verbatim}
+
+\textbf{(c) Weighted within-class covariance}
+
+\begin{verbatim}
+Σⱼ = (Xⱼᵀ · diag(wⱼ) · Xⱼ) / sw_j  −  μⱼμⱼᵀ
+\end{verbatim}
+
+where Xⱼ are the rows of X\_loc belonging to class j, and sw\_j = Σᵢ
+wᵢ·𝟙{[}yᵢ=j{]}.
+
+\textbf{(d) Pooled covariance}
+
+\begin{verbatim}
+Σ_pool = Σⱼ sw_j · Σⱼ  /  total_w  +  ε·I        ε = 1e-6
+\end{verbatim}
+
+The εI regularisation term prevents singularity when some classes have
+too few or too similar local points.
+
+\textbf{(e) Linear discriminant score}
+
+\begin{verbatim}
+δⱼ(x₀) = x₀ᵀ Σ_pool⁻¹ μⱼ  −  ½ μⱼᵀ Σ_pool⁻¹ μⱼ  +  log πⱼ
+\end{verbatim}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{\texorpdfstring{\texttt{local\_lda\_predict} --- Full Data
+Flow}{local\_lda\_predict --- Full Data Flow}}\label{local_lda_predict-full-data-flow}
+
+\begin{verbatim}
+Inputs
+  X_train  (n, p)    n=7291  training images, p=256 pixels each
+  y_train  (n,)              integer class labels 0–9
+  X_query  (m, p)    m=2007  test images to classify
+  lam      float             Gaussian kernel bandwidth λ
+  top_k    int               neighbourhood size (default 80)
+
+────────────────────────────────────────────────────────────────
+STEP 0 — Pre-computation  (executed once, before the loop)
+────────────────────────────────────────────────────────────────
+  classes  ← np.unique(y_train)                    shape (K,)   K=10
+  fallback ← majority class label in y_train       int
+  D2       ← euclidean_distances(                  shape (m, n)
+               X_query, X_train, squared=True)
+  ┌─ Note: one BLAS dgemm call replaces m separate
+  │  dot products. Avoids recomputing ‖x₀‖² + ‖xᵢ‖² − 2x₀·xᵢ
+  └─ in a Python loop — significant speedup.
+
+────────────────────────────────────────────────────────────────
+STEP 1 — For each query point x₀  (row i of X_query)
+────────────────────────────────────────────────────────────────
+  d2  ← D2[i]                                      shape (n,)
+
+STEP 2 — Select top-k nearest neighbours
+  idx   ← np.argpartition(d2, top_k−1)[:top_k]    shape (top_k,)
+  X_loc ← X_train[idx]                             shape (top_k, p)
+  y_loc ← y_train[idx]                             shape (top_k,)
+  d2    ← d2[idx]                                  shape (top_k,)
+  ┌─ argpartition is O(n) — faster than full sort O(n log n)
+  └─ gives the top_k indices but not in sorted order (order irrelevant here)
+
+STEP 3 — Gaussian kernel weights  [calls _gaussian_weights]
+  w       ← exp(−d2 / 2λ²)                         shape (top_k,)
+  total_w ← w.sum()                                scalar
+
+  if total_w ≤ 1e-12:
+      preds[i] ← fallback                          ← EARLY EXIT
+      continue
+  ┌─ Guard against λ too small: all weights underflow to 0.
+  └─ Fallback predicts the most common class in y_train.
+
+STEP 4 — Weighted LDA on neighbourhood  [calls _lda_scores]
+  scores ← _lda_scores(x0, X_loc, y_loc, w, classes)   shape (K,)
+  ┌─ Internally: weighted priors πⱼ, weighted means μⱼ,
+  │  weighted per-class covariances Σⱼ, pooled Σ_pool,
+  └─ discriminant scores δⱼ(x₀) for all K classes.
+
+STEP 5 — Predict
+  preds[i] ← classes[ argmax_j scores[j] ]
+
+────────────────────────────────────────────────────────────────
+Output
+  preds  (m,)   predicted class label for each query point
+────────────────────────────────────────────────────────────────
+\end{verbatim}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Mathematical
+Interpretation}\label{mathematical-interpretation}
+
+The discriminant score δⱼ(x₀) is the \textbf{log-posterior} of class j
+given x₀, under the assumption that each class follows a multivariate
+Gaussian with a shared (pooled) covariance matrix:
+
+\begin{verbatim}
+log P(y=j | x₀)  ∝  log P(x₀ | y=j) + log P(y=j)
+
+                  =  −½ (x₀ − μⱼ)ᵀ Σ_pool⁻¹ (x₀ − μⱼ)  +  log πⱼ  +  const
+
+                  =  x₀ᵀ Σ_pool⁻¹ μⱼ  −  ½ μⱼᵀ Σ_pool⁻¹ μⱼ  +  log πⱼ  +  const
+                     ───────────────────────────────────────────────────────────
+                     This is δⱼ(x₀). The x₀ᵀ Σ_pool⁻¹ x₀ term is the same
+                     for every class so it cancels in the argmax and is dropped.
+\end{verbatim}
+
+The decision boundary between any two classes j and k is the set of x₀
+where δⱼ(x₀) = δₖ(x₀), which is a \textbf{linear} function of x₀ ---
+hence \emph{Linear} DA.
+
+What makes it \textbf{local} is that μⱼ, Σ\_pool and πⱼ are all
+re-estimated from scratch for every query point using only the
+\texttt{top\_k} nearest neighbours, each down-weighted by the Gaussian
+kernel. A far-away training point contributes almost nothing; a nearby
+one contributes close to its full weight.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Known Hard Cases (ZIP
+dataset)}\label{known-hard-cases-zip-dataset}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Confusion
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Errors
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Reason
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+3 → predicted 5 & 13 & Both share an identical upper-right curve;
+difference is in the bottom stroke, which occupies only a few pixels at
+16×16 \\
+8 → predicted 0 & 4 & Upper loop of an 8 alone resembles a 0 \\
+8 → predicted 3 & 4 & Lower-right curve of an 8 resembles a 3 \\
+1 → predicted 4 & 7 & Handwritten 1s with a horizontal base look like
+4s \\
+\end{longtable}
+}
+
+Within pure local LDA, the two tunable levers are: - \textbf{λ} ---
+controls effective neighbourhood size via kernel decay - \textbf{top\_k}
+--- controls how many points the local covariance is estimated from
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Computational Complexity}\label{computational-complexity}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Stage
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cost
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Notes
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Distance matrix D2 & O(m · n · p) & Single BLAS dgemm; computed once \\
+Argpartition per query & O(n · m) & Linear in n; no full sort needed \\
+Weighted covariance per query & O(top\_k · p²) × m & Dominant for large
+p \\
+Matrix inversion per query & O(p³) × m & 256³ per query point \\
+\textbf{Total} & \textbf{O(m · (top\_k·p² + p³))} & \\
+\end{longtable}
+}
+
+\textbf{Concrete estimate} with n=7291, m=2007, p=256, top\_k=80:
+
+\begin{verbatim}
+Covariance:  2007 × 80 × 256²  ≈   10.6 billion FLOPs
+Inversion:   2007 × 256³       ≈   33.6 billion FLOPs
+────────────────────────────────────────────────────
+Total:                          ≈   44 billion FLOPs
+\end{verbatim}
+
+This is why a single λ evaluation takes \textasciitilde1--2 minutes on a
+modern laptop even with BLAS-accelerated numpy.
+
+\textbf{Key optimisation applied:}
+\texttt{sklearn.metrics.pairwise.euclidean\_distances} batches the
+entire (m × n) distance matrix as one matrix multiply, replacing 2007
+separate \texttt{X\_train\ @\ x0} calls with a single
+\texttt{X\_query\ @\ X\_train.T} --- the dominant practical speedup
+(≈2.5× wall-clock improvement).
