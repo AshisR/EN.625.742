@@ -1,0 +1,71 @@
+\contentsline {section}{\numberline {1}Introduction}{4}{section.1}%
+\contentsline {section}{\numberline {2}Importance and Social/Political Implications of Fake News}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}The Scale of the Problem}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Financial Market Implications}{4}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Political and Electoral Consequences}{5}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Health and Scientific Misinformation}{5}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}Psychological and Social Impact}{5}{subsection.2.5}%
+\contentsline {section}{\numberline {3}Feature Engineering: The LIWC-Based Approach}{6}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Overview of Feature Extraction}{6}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}The LIWC Tool}{6}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Feature Categories Extracted}{6}{subsection.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.1}Linguistic Features}{6}{subsubsection.3.3.1}%
+\contentsline {subsubsection}{\numberline {3.3.2}Psychological and Emotional Features}{7}{subsubsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.4}Feature Scaling and Normalization}{7}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Numerical Feature Representation}{7}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.6}Advantages of LIWC-Based Features}{7}{subsection.3.6}%
+\contentsline {section}{\numberline {4}Datasets and Machine Learning Algorithms}{8}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Dataset Description}{8}{subsection.4.1}%
+\contentsline {subsubsection}{\numberline {4.1.1}Dataset 1: ISOT Fake News Dataset (DS1)}{8}{subsubsection.4.1.1}%
+\contentsline {subsubsection}{\numberline {4.1.2}Dataset 2: Kaggle Fake News Dataset (DS2)}{8}{subsubsection.4.1.2}%
+\contentsline {subsubsection}{\numberline {4.1.3}Dataset 3: Kaggle Fake News Detection Dataset (DS3)}{8}{subsubsection.4.1.3}%
+\contentsline {subsubsection}{\numberline {4.1.4}Dataset 4: Combined Dataset (DS4)}{8}{subsubsection.4.1.4}%
+\contentsline {subsection}{\numberline {4.2}Data Preprocessing}{9}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Train-Test Split}{9}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Machine Learning Algorithms}{9}{subsection.4.4}%
+\contentsline {subsubsection}{\numberline {4.4.1}Individual Learning Algorithms}{9}{subsubsection.4.4.1}%
+\contentsline {paragraph}{Logistic Regression (LR)}{9}{section*.2}%
+\contentsline {paragraph}{Support Vector Machine (SVM)}{9}{section*.3}%
+\contentsline {paragraph}{Multilayer Perceptron (MLP)}{10}{section*.4}%
+\contentsline {paragraph}{K-Nearest Neighbors (KNN)}{10}{section*.5}%
+\contentsline {subsubsection}{\numberline {4.4.2}Ensemble Learning Algorithms}{10}{subsubsection.4.4.2}%
+\contentsline {paragraph}{Random Forest (RF)}{10}{section*.6}%
+\contentsline {paragraph}{Voting Ensemble Classifier}{10}{section*.7}%
+\contentsline {paragraph}{Bagging Ensemble Classifier}{11}{section*.8}%
+\contentsline {paragraph}{Boosting Ensemble Classifiers}{11}{section*.9}%
+\contentsline {subsubsection}{\numberline {4.4.3}Benchmark Algorithms}{11}{subsubsection.4.4.3}%
+\contentsline {paragraph}{Perez-LSVM}{11}{section*.10}%
+\contentsline {paragraph}{Wang-CNN}{11}{section*.11}%
+\contentsline {paragraph}{Wang-Bi-LSTM}{11}{section*.12}%
+\contentsline {subsection}{\numberline {4.5}Hyperparameter Optimization}{11}{subsection.4.5}%
+\contentsline {section}{\numberline {5}Results and Comparative Analysis}{12}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Performance Metrics}{12}{subsection.5.1}%
+\contentsline {subsubsection}{\numberline {5.1.1}Accuracy}{12}{subsubsection.5.1.1}%
+\contentsline {subsubsection}{\numberline {5.1.2}Precision}{12}{subsubsection.5.1.2}%
+\contentsline {subsubsection}{\numberline {5.1.3}Recall}{12}{subsubsection.5.1.3}%
+\contentsline {subsubsection}{\numberline {5.1.4}F1-Score}{12}{subsubsection.5.1.4}%
+\contentsline {subsection}{\numberline {5.2}Overall Results Summary}{12}{subsection.5.2}%
+\contentsline {subsubsection}{\numberline {5.2.1}Best Performing Algorithms}{12}{subsubsection.5.2.1}%
+\contentsline {paragraph}{Dataset 1 (DS1) - ISOT Fake News Dataset}{12}{section*.13}%
+\contentsline {paragraph}{Dataset 2 (DS2) - Kaggle Dataset}{13}{section*.14}%
+\contentsline {paragraph}{Dataset 3 (DS3) - Kaggle Comprehensive Dataset}{13}{section*.15}%
+\contentsline {paragraph}{Dataset 4 (DS4) - Combined Dataset}{13}{section*.16}%
+\contentsline {subsection}{\numberline {5.3}Comparative Analysis: Ensemble vs. Individual Learners}{13}{subsection.5.3}%
+\contentsline {subsubsection}{\numberline {5.3.1}Ensemble Superiority}{13}{subsubsection.5.3.1}%
+\contentsline {subsubsection}{\numberline {5.3.2}Algorithm Performance Ranking}{14}{subsubsection.5.3.2}%
+\contentsline {paragraph}{Top Tier Performers}{14}{section*.17}%
+\contentsline {paragraph}{Mid Tier Performers}{14}{section*.18}%
+\contentsline {paragraph}{Lower Tier Performers}{14}{section*.19}%
+\contentsline {subsection}{\numberline {5.4}Comparison with Existing Work}{14}{subsection.5.4}%
+\contentsline {subsubsection}{\numberline {5.4.1}Benchmark Algorithm Comparison}{14}{subsubsection.5.4.1}%
+\contentsline {paragraph}{Perez-LSVM}{14}{section*.20}%
+\contentsline {paragraph}{Wang-CNN}{14}{section*.21}%
+\contentsline {paragraph}{Wang-Bi-LSTM}{15}{section*.22}%
+\contentsline {subsubsection}{\numberline {5.4.2}Key Findings}{15}{subsubsection.5.4.2}%
+\contentsline {subsection}{\numberline {5.5}Statistical Significance}{15}{subsection.5.5}%
+\contentsline {subsection}{\numberline {5.6}Practical Implications}{16}{subsection.5.6}%
+\contentsline {section}{\numberline {6}Conclusion}{17}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Key Achievements}{17}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Broader Significance}{17}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Future Directions}{17}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Final Remarks}{18}{subsection.6.4}%
